@@ -1,0 +1,54 @@
+name: HZOR AI PRO - Windows x64 installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - electron-builder.yml
+      - .github/workflows/hzor-windows-build.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    name: Build Windows installer and portable EXE
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      CI: "true"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      NODE_OPTIONS: --max-old-space-size=8192
+      ELECTRON_BUILDER_7Z_FILTER: BCJ
+    steps:
+      - name: Checkout original Cherry Studio source (HZOR fork)
+        uses: actions/checkout@v4
+      - name: Setup Node from .node-version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+      - name: Cache pnpm packages
+        uses: actions/cache@v4
+        with:
+          path: ~\AppData\Local\pnpm-cache
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install exact source dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build original application for Windows x64
+        run: pnpm run build:win:x64
+      - name: Show resulting EXE packages
+        shell: pwsh
+        run: Get-ChildItem dist -Filter '*.exe' -Recurse | Select-Object FullName, Length
+      - name: Upload installable Windows EXE and portable app
+        uses: actions/upload-artifact@v4
+        with:
+          name: HZOR_AI_PRO_V2_Windows_x64
+          path: |
+            dist/*-setup.exe
+            dist/*-portable.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
