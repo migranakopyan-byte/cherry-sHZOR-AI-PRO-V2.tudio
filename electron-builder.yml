@@ -1,5 +1,5 @@
-appId: com.kangfenmao.CherryStudio
-productName: Cherry Studio
+appId: studio.hzor.ai.pro
+productName: HZOR AI PRO
 electronLanguages:
   - zh-CN
   - zh-TW
@@ -116,7 +116,7 @@ extraResources:
   - from: "node_modules/pdfjs-dist/standard_fonts"
     to: "pdfjs/standard_fonts"
 win:
-  executableName: Cherry Studio
+  executableName: HZOR-AI-PRO
   artifactName: ${productName}-${version}-${arch}-setup.${ext}
   extraResources:
     # before-pack adds system-speech only for x64; extraResources .exe files use signtoolOptions below.
@@ -133,7 +133,7 @@ win:
   verifyUpdateCodeSignature: false
 nsis:
   # Preserve the installer identity for in-place Windows upgrades.
-  guid: 41a4ccd8-bcc0-5710-9eee-0e164da68057
+  guid: 012019b5-6ce9-4c72-8b13-b13bd764f9fb
   artifactName: ${productName}-${version}-${arch}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
